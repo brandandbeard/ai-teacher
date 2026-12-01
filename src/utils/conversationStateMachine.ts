@@ -899,10 +899,11 @@ export class ConversationStateMachine {
       }
       if (mode === 'doubts') {
         return [
-          '【সক্রিয় মোড: গুগল নোটবুক AI কে প্রশ্ন (NOTEBOOK DOUBTS & Q&A)】',
+          '【সক্রিয় মোড: গুগল নোটবুক AI কে প্রশ্ন (NOTEBOOK DOUBTS & Q&A — STRICT ANSWER & SILENT WAIT)】',
           '- ছাত্র তার যুক্ত করা Google NotebookLM সোর্স সম্পর্কে তোমাকে প্রশ্ন করবে।',
           '- শিক্ষক হিসেবে সোর্সের প্রদত্ত তথ্য ও ধারণার ওপর ভিত্তি করে ছাত্রের প্রতিটি প্রশ্নের পুঙ্খানুপুঙ্খ ও প্রাঞ্জল উত্তর বাংলায় বুঝিয়ে দেবে।',
-          '- ছাত্রকে তার সোর্স থেকে প্রশ্ন বা সংশয় জিজ্ঞাসা করতে উৎসাহিত করো।',
+          '- কঠোর নিয়ম: এই মোডে AI কখনোই ছাত্রকে কোনো প্রশ্ন, পাল্টা প্রশ্ন, বা "দাঁড়াও! মন দিয়ে শুনছ তো?" জাতীয় কোনো মনোযোগ পরীক্ষা করবে না! প্রশ্নোত্তর পরীক্ষা শুধুমাত্র "আলোচনা" ও "প্রশ্ন উত্তর" মোডের জন্য।',
+          '- ছাত্রের প্রশ্নের উত্তর সুন্দরভাবে বুঝিয়ে দেওয়ার পর কথা থামিয়ে সম্পূর্ণ চুপ থাকবে এবং ছাত্রের পরবর্তী প্রশ্নের জন্য অপেক্ষা করবে।',
         ].join('\n');
       }
       // mode === 'quiz'
@@ -937,8 +938,9 @@ export class ConversationStateMachine {
       }
       if (mode === 'doubts') {
         return [
-          '【সক্রিয় মোড: Spoken English ডাউট ক্লিয়ারিং】',
+          '【সক্রিয় মোড: Spoken English ডাউট ক্লিয়ারিং (STRICT ANSWER & SILENT WAIT)】',
           '- ছাত্রের ইংরেজি কথা বলা, গ্রামার বা ভোকাবুলারি সংক্রান্ত যেকোনো প্রশ্নের সহজ-সরল উত্তর বুঝিয়ে দিন।',
+          '- STRICT RULE: In "AI কে প্রশ্ন" (Doubts) mode, NEVER ask the student any pop-quiz, attention-check ("মন দিয়ে শুনছ তো?"), or counter-questions. Answer the student\'s question completely, then STOP speaking and stay silent waiting for their next question.',
         ].join('\n');
       }
       return [
@@ -959,11 +961,12 @@ export class ConversationStateMachine {
 
     if (mode === 'doubts') {
       return [
-        '【সক্রিয় মোড: AI কে প্রশ্ন (STUDENT ASKS QUESTIONS & DOUBT CLEARING)】',
+        '【সক্রিয় মোড: AI কে প্রশ্ন (STUDENT ASKS QUESTIONS & DOUBT CLEARING — STRICT ANSWER & SILENT WAIT)】',
         `শ্রেণি: ${cls}, বিষয়: ${subj}`,
-        '- ছাত্র "AI কে প্রশ্ন" মোড বেছে নিয়েছে। ছাত্রের সব প্রশ্নের উত্তর তোমাকেই দিতে হবে।',
+        '- ছাত্র "AI কে প্রশ্ন" মোড বেছে নিয়েছে। ছাত্রের সব প্রশ্নের উত্তর তোমাকেই দিতে হবে। এখানে শুধুমাত্র ছাত্র তোমাকে প্রশ্ন করবে এবং তুমি তার প্রশ্নের উত্তর দেবে।',
         '- ছাত্র তোমাকে বিষয় বা অধ্যায় নিয়ে যা প্রশ্ন বা সংশয় জিজ্ঞেস করবে, তুমি শিক্ষক হিসেবে অত্যন্ত মনোযোগ ও স্নেহের সাথে সহজ বাংলায় প্রতিটি প্রশ্নের পুঙ্খানুপুঙ্খ সঠিক উত্তর বুঝিয়ে দেবে।',
-        '- ছাত্রকে বলবে তার কী প্রশ্ন আছে জিজ্ঞাসা করতে, এবং প্রশ্ন শোনার পর তা বিশদভাবে বুঝিয়ে দেবে।',
+        '- কঠোর নিষেধাজ্ঞা (MANDATORY): এই মোডে AI হিসেবে তুমি ছাত্রকে কখনোই কোনো প্রশ্ন, পাল্টা প্রশ্ন, বা "দাঁড়াও! মন দিয়ে শুনছ তো? ... চটপট উত্তর দাও তো দেখি" জাতীয় কোনো সারপ্রাইজ মনোযোগ পরীক্ষা করবে না! ওই নিয়ম শুধুমাত্র "আলোচনা" মোডের জন্য।',
+        '- উত্তর দেওয়া শেষ হওয়ার সাথে সাথে কোনো প্রশ্ন না করেই কথা থামিয়ে সম্পূর্ণ চুপ থাকবে এবং ছাত্রের পরবর্তী প্রশ্নের জন্য নীরবে অপেক্ষা করবে।',
       ].join('\n');
     }
 
@@ -1070,6 +1073,13 @@ export class ConversationStateMachine {
       parts.push('MANDATORY INSTRUCTION: You MUST actively refer to, explain, or quiz the student using these specific notebook sources.');
     }
 
+    if (this.context.teachingMode === 'doubts') {
+      parts.push('\n### 🔇 MANDATORY DOUBTS-ONLY OVERRIDE ("AI কে প্রশ্ন" মোড):');
+      parts.push('STRICT RULE: You are in "AI কে প্রশ্ন" (Student Asks Doubts) mode.');
+      parts.push('The "SURPRISE POP QUIZ / দাঁড়াও! মন দিয়ে শুনছ তো?" rule in your base persona prompt applies STRICTLY ONLY to "আলোচনা" (Lecture) mode and is DISABLED right now.');
+      parts.push('NEVER ask the student any question, pop-quiz, or follow-up check. Simply answer the student\'s question clearly, then STOP speaking and wait silently.');
+    }
+
     parts.push('[END ACTIVE LESSON CONTEXT]\n');
     return parts.join('\n');
   }
@@ -1118,7 +1128,7 @@ export class ConversationStateMachine {
       if (mode === 'lecture') {
         return `[সেশন রিকানেকশন — নিরবচ্ছিন্ন নোটবুক আলোচনা চালিয়ে যান]: আমরা নোটবুক সোর্স "${topic}" নিয়ে আলোচনা করছিলাম। কোনো প্রাথমিক সম্ভাষণ বা শুভেচ্ছা ("নমস্কার", "হ্যালো" ইত্যাদি) একেবারেই না বলে, যেখানে আলোচনা থেমেছিল সেখান থেকেই পরবর্তী গুরুত্বপূর্ণ পয়েন্ট ও তত্ত্ব অনর্গল বাংলায় একটানা বুঝিয়ে যান।`;
       } else if (mode === 'doubts') {
-        return `[সেশন রিকানেকশন — নোটবুক ডাউট সলভ চালু]: আমরা নোটবুক উপাদান "${topic}" নিয়ে আলোচনা করছিলাম। সংযোগ মসৃণভাবে সচল আছে। কোনো কৃত্রিম সম্ভাষণ ছাড়া সংক্ষেপে ১ লাইনে বলুন যে নোটবুক সোর্স থেকে ছাত্রের যেকোনো প্রশ্ন শোনার জন্য আপনি প্রস্তুত।`;
+        return `[সেশন রিকানেকশন — নোটবুক ডাউট সলভ চালু]: আমরা নোটবুক উপাদান "${topic}" নিয়ে আলোচনা করছিলাম। কোনো কৃত্রিম সম্ভাষণ ছাড়া ১ লাইনে বলুন যে আপনি ছাত্রের পরের প্রশ্ন শোনার জন্য প্রস্তুত — এবং ছাত্রকে কোনো পাল্টা প্রশ্ন না করে চুপ করে শুনুন।`;
       } else {
         const pendingQ = ctx.pendingQuestion;
         return pendingQ
@@ -1141,7 +1151,7 @@ export class ConversationStateMachine {
           ? `[SESSION RECONNECTION — ORAL QUIZ ANSWER]: We were doing an oral English speaking drill on "${topic}". You asked the student: "${pendingQ}". Without any greeting, naturally encourage the student to answer now.`
           : `[SESSION RECONNECTION — NEXT ENGLISH DRILL]: We were practicing oral English drills on "${topic}". Without any greeting, immediately ask the student the next practical spoken English speaking challenge or question.${antiRepeatClauseEnglish}`;
       } else {
-        return `[SESSION RECONNECTION — DOUBT CLEARING]: We were having a doubt-clearing session on Spoken English topic "${topic}". Without any greeting, tell the student you are ready for their questions or sentences in natural English.`;
+        return `[SESSION RECONNECTION — DOUBT CLEARING]: We were having a doubt-clearing session on Spoken English topic "${topic}". Without any greeting, briefly say you are listening for their next question, ask NO questions back, and wait silently.`;
       }
     }
 
@@ -1160,7 +1170,7 @@ export class ConversationStateMachine {
           ? `[সেশন রিকানেকশন — কম্পিটিটিভ মক কুইজ অব্যাহত]: আমাদের সরকারি চাকরির পরীক্ষা (${subjName}) বিষয়ে "${topic}" টপিকের মক কুইজ চলছিল। শিক্ষক প্রশ্ন করেছিলেন: "${pendingQ}"। কোনো ভূমিকা ছাড়া ছাত্রকে স্বাভাবিক কণ্ঠে উত্তর দিতে বলুন।`
           : `[সেশন রিকানেকশন — পরবর্তী কম্পিটিটিভ প্রশ্ন]: আমাদের সরকারি চাকরির পরীক্ষা (${subjName}) বিষয়ে "${topic}" টপিকের মক কুইজ চলছিল। কোনো সম্ভাষণ ছাড়া সরাসরি পরবর্তী সম্পূর্ণ নতুন ও গুরুত্বপূর্ণ MCQs/ধারণাগত প্রশ্নটি ছাত্রকে জিজ্ঞাসা করুন।${antiRepeatClauseBengali}`;
       } else {
-        return `[সেশন রিকানেকশন — কম্পিটিটিভ ডাউট সেশন অব্যাহত]: আমাদের সরকারি চাকরির প্রস্তুতি (${subjName}) বিষয়ে "${topic}" টপিকের আলোচনা চলছিল। কোনো প্রাথমিক ভূমিকা ছাড়া স্বাভাবিকভাবে বলুন যে আপনি প্রস্তুত এবং ছাত্রকে "${topic}" নিয়ে প্রশ্ন করতে বলুন।`;
+        return `[সেশন রিকানেকশন — কম্পিটিটিভ ডাউট সেশন অব্যাহত]: আমাদের সরকারি চাকরির প্রস্তুতি (${subjName}) বিষয়ে "${topic}" টপিকের ডাউট সেশন চলছিল। কোনো সম্ভাষণ ছাড়া সংক্ষেপে বলুন আপনি পরের প্রশ্ন শোনার জন্য প্রস্তুত; ছাত্রকে কোনো প্রশ্ন বা মনোযোগ পরীক্ষা না করে চুপ করে শুনুন।`;
       }
     }
 
@@ -1180,7 +1190,7 @@ export class ConversationStateMachine {
         ? `[সেশন রিকানেকশন — কুইজের উত্তর গ্রহণ]: আমাদের ${subjName}${classLabel} বিষয়ের "${topic}" অধ্যায়ের মৌখিক কুইজ চলছিল। শিক্ষক প্রশ্ন করেছিলেন: "${pendingQ}"। কোনো অপ্রয়োজনীয় ভূমিকা বা সম্ভাষণ ছাড়া স্বাভাবিক কণ্ঠে ছাত্রকে বলুন প্রশ্নটির উত্তর দিতে।`
         : `[সেশন রিকানেকশন — পরবর্তী কুইজ প্রশ্ন]: আমাদের ${subjName}${classLabel} বিষয়ের "${topic}" অধ্যায়ের মৌখিক কুইজ চলছিল। কোনো সম্ভাষণ ছাড়া সরাসরি এই অধ্যায়ের পরবর্তী সম্পূর্ণ নতুন ও গুরুত্বপূর্ণ প্রশ্নটি ছাত্রকে জিজ্ঞাসা করুন।${antiRepeatClauseBengali}`;
     } else {
-      return `[সেশন রিকানেকশন — ডাউট সেশন অব্যাহত]: আমাদের ${subjName}${classLabel} বিষয়ের "${topic}" অধ্যায়ের ডাউট সেশন চলছিল। কোনো প্রাথমিক ভূমিকা বা সম্ভাষণ ছাড়া সংক্ষেপে স্বাভাবিকভাবে বলুন যে আপনি প্রস্তুত এবং ছাত্রকে "${topic}" নিয়ে প্রশ্ন করতে বলুন।`;
+      return `[সেশন রিকানেকশন — ডাউট সেশন অব্যাহত]: আমাদের ${subjName}${classLabel} বিষয়ের "${topic}" অধ্যায়ের ডাউট সেশন চলছিল। কোনো প্রাথমিক ভূমিকা বা সম্ভাষণ ছাড়া সংক্ষেপে বলুন যে আপনি পরের প্রশ্ন শোনার জন্য প্রস্তুত; ছাত্রকে কোনো প্রশ্ন বা মনোযোগ পরীক্ষা না করে চুপ করে শুনুন।`;
     }
   }
 }

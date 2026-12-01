@@ -985,6 +985,13 @@ Return STRICT valid JSON only with NO markdown fences matching this schema:
   5. All your explanations, teaching, feedback, and transcriptions MUST strictly be in Bengali (বাংলা) and/or English.]`;
           }
 
+          if (contextSummary?.teachingMode === "doubts" && !sysInstruction.includes("MANDATORY DOUBTS-ONLY OVERRIDE")) {
+            sysInstruction += `\n\n[MANDATORY DOUBTS-ONLY OVERRIDE ("AI কে প্রশ্ন" মোড):
+- The student is in "AI কে প্রশ্ন" (Doubts) mode.
+- Any "SURPRISE POP QUIZ / দাঁড়াও! মন দিয়ে শুনছ তো?" instruction is STRICTLY DISABLED in this mode (it belongs ONLY to "আলোচনা" / Lecture mode).
+- NEVER ask the student any question, pop-quiz, or follow-up check. Simply answer the student's question accurately, then STOP speaking and stay silent until the student asks the next question.]`;
+          }
+
           sessionParams = {
             modelName: message.model || "gemini-3.8-live",
             voiceName: message.voice || "Kore",

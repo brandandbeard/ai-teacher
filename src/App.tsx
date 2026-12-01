@@ -441,7 +441,10 @@ export default function App() {
         const baseRule = effectiveBasePrompt.includes('NON-STOP CONTINUOUS TEACHING')
           ? effectiveBasePrompt
           : `${effectiveBasePrompt}\n\n${NON_STOP_TEACHING_SYSTEM_RULE}`;
-        const effectiveInstruction = `${baseRule}${speedInstruction}${durableInstruction ? `\n\n${durableInstruction}` : ''}`;
+        const doubtsModeOverride = targetMode === 'doubts'
+          ? `\n\n[CRITICAL ACTIVE MODE OVERRIDE — "AI কে প্রশ্ন" (DOUBTS ONLY)]:\n- আপনি এখন "AI কে প্রশ্ন" (Doubts) মোডে আছেন। উপরে লেখা "সারপ্রাইজ মনোযোগ পরীক্ষা / দাঁড়াও! মন দিয়ে শুনছ তো?" নিয়মটি শুধুমাত্র "আলোচনা" (Lecture) মোডের জন্য — এই মোডে তা সম্পূর্ণ নিষিদ্ধ!\n- ছাত্র যা প্রশ্ন করবে, শুধু তার সঠিক উত্তর বুঝিয়ে দিয়ে কথা থামিয়ে সম্পূর্ণ চুপ থাকবেন। ছাত্রকে কখনোই কোনো প্রশ্ন, পাল্টা প্রশ্ন, বা মনোযোগ যাচাইয়ের প্রশ্ন করবেন না।`
+          : '';
+        const effectiveInstruction = `${baseRule}${speedInstruction}${durableInstruction ? `\n\n${durableInstruction}` : ''}${doubtsModeOverride}`;
 
         // Dispatch session start config: resume token is ONLY sent during seamless auto-renewal!
         const effectiveResumeToken = isAutoRenew
@@ -465,7 +468,7 @@ export default function App() {
           const kickOffPrompt = targetMode === 'lecture'
             ? `[নোটবুক আলোচনা শুরু]: আমরা আমাদের যুক্ত করা নোটবুক উপাদান "${activeTopic}" নিয়ে বিস্তারিত আলোচনা করব। এই সোর্সের মূল বিষয়বস্তু, তত্ত্ব ও পয়েন্ট ধরে একটানা অনর্গল বাংলায় বুঝিয়ে যান। সোর্সের বাইরে যাবেন না। শুরু করুন!`
             : targetMode === 'doubts'
-            ? `[নোটবুক ডাউট সলভ শুরু]: আমাদের যুক্ত করা নোটবুক উপাদান "${activeTopic}" প্রস্তুত। ছাত্রকে স্বাগতম জানিয়ে বলুন সোর্স থেকে যেকোনো প্রশ্ন জিজ্ঞাসা করতে।`
+            ? `[নোটবুক ডাউট সলভ শুরু]: আমাদের যুক্ত করা নোটবুক উপাদান "${activeTopic}" প্রস্তুত। ছাত্রকে সংক্ষেপে বলুন সোর্স থেকে তার প্রশ্ন জিজ্ঞাসা করতে, এবং কোনো পাল্টা প্রশ্ন বা মনোযোগ যাচাই না করেই চুপ করে অপেক্ষা করুন।`
             : `[নোটবুক মৌখিক কুইজ শুরু]: আমাদের যুক্ত করা নোটবুক উপাদান "${activeTopic}" থেকে আমাকে একের পর এক গুরুত্বপূর্ণ প্রশ্ন ও ভাইভা কুইজ জিজ্ঞাসা করুন। প্রথম প্রশ্নটি করুন!`;
 
           setTimeout(() => {
@@ -539,16 +542,16 @@ export default function App() {
                   const isSpokenEnglish = currentCtx.personaId === 'spoken-english' || currentCtx.personaId === 'shreya-maam' || currentCtx.subject === 'Spoken English';
                   let kickoffText: string;
                   if (isSpokenEnglish) {
-                    kickoffText = teachingMode === 'quiz'
+                    kickoffText = targetMode === 'quiz'
                       ? `[START CLASS]: Let's start our Spoken English session on "${topicToTeach}". Ask me the first oral question or speaking drill in English.`
-                      : teachingMode === 'doubts'
-                      ? `[START CLASS]: Let's start our Spoken English session on "${topicToTeach}". Tell me what common conversational mistakes I should avoid and invite my questions.`
+                      : targetMode === 'doubts'
+                      ? `[START CLASS]: Let's start our Spoken English Q&A (Doubts) session on "${topicToTeach}". Briefly invite my questions without asking me any pop-quiz or counter-questions, and wait quietly.`
                       : `[START CLASS]: Let's begin our Spoken English practice on "${topicToTeach}". Start speaking and explaining in natural English right away.`;
                   } else {
-                    kickoffText = teachingMode === 'quiz'
+                    kickoffText = targetMode === 'quiz'
                       ? `[ক্লাস শুরু]: আমরা "${topicToTeach}" বিষয়ের ওপর পড়াশোনা শুরু করব। এই বিষয়ের প্রথম গুরুত্বপূর্ণ প্রশ্নটি করুন।`
-                      : teachingMode === 'doubts'
-                      ? `[ক্লাস শুরু]: আমরা "${topicToTeach}" বিষয়ের ওপর পড়াশোনা শুরু করব। এই বিষয়ে আমার কী কী সাধারণ সংশয় হতে পারে সংক্ষেপে বলুন।`
+                      : targetMode === 'doubts'
+                      ? `[ক্লাস শুরু — AI কে প্রশ্ন মোড]: আমরা "${topicToTeach}" বিষয়ের ওপর ডাউট সলভ শুরু করব। আপনি আমাকে কোনো প্রশ্ন বা "মন দিয়ে শুনছ তো?" জাতীয় মনোযোগ পরীক্ষা করবেন না; আমি প্রশ্ন করলে শুধু তার উত্তর দিয়ে চুপ থাকবেন। সংক্ষেপে বলুন আমি কী জানতে চাই, তারপর নীরবে অপেক্ষা করুন।`
                       : `[ক্লাস শুরু]: আমরা "${topicToTeach}" বিষয়ের ওপর পড়াশোনা শুরু করব। এই বিষয়ের মূল ধারণা দিয়ে বিস্তারিত বাংলায় আলোচনা শুরু করুন।`;
                   }
                   
@@ -1169,13 +1172,13 @@ export default function App() {
         modeText = mode === 'lecture'
           ? `[মোড পরিবর্তন: নোটবুক আলোচনা]: এখন থেকে আমরা "আলোচনা" মোডে পড়াশোনা করব। আমাদের যুক্ত করা নোটবুক উপাদান "${currentSrcName}"-এর বিষয়বস্তু একটানা অনর্গল বিস্তারিতভাবে বাংলায় বুঝিয়ে যান। কোনো বাইরের সিলেবাসে যাবেন না।`
           : mode === 'doubts'
-          ? `[মোড পরিবর্তন: নোটবুক AI কে প্রশ্ন]: এখন থেকে "AI কে প্রশ্ন" মোড। আমাদের যুক্ত করা নোটবুক উপাদান "${currentSrcName}" নিয়ে আমার যেকোনো প্রশ্ন শুনুন ও পুঙ্খানুপুঙ্খ বুঝিয়ে বলুন।`
+          ? `[মোড পরিবর্তন: নোটবুক AI কে প্রশ্ন]: এখন থেকে "AI কে প্রশ্ন" মোড। আমাদের যুক্ত করা নোটবুক উপাদান "${currentSrcName}" নিয়ে আমার করা প্রশ্নের উত্তর দিয়ে চুপ থাকবেন — আমাকে কোনো প্রশ্ন বা মনোযোগ যাচাই করবেন না।`
           : `[মোড পরিবর্তন: নোটবুক প্রশ্ন উত্তর]: এখন থেকে "প্রশ্ন উত্তর" মোড। আমাদের যুক্ত করা নোটবুক উপাদান "${currentSrcName}" থেকে আমাকে একটি একটি করে গুরুত্বপূর্ণ ভাইভা প্রশ্ন/কুইজ জিজ্ঞাসা করুন।`;
       } else {
         modeText = mode === 'lecture'
           ? `[মোড পরিবর্তন: আলোচনা]: এখন থেকে আমরা "আলোচনা" মোডে পড়াশোনা করব। কোনো অপ্রয়োজনীয় ভূমিকা ছাড়া ${cls ? `${cls} ` : ''}${subjectName}-এর বিষয়বস্তু একটানা অনর্গল বিস্তারিতভাবে বাংলায় বুঝিয়ে যান।`
           : mode === 'doubts'
-          ? `[মোড পরিবর্তন: AI কে প্রশ্ন]: এখন থেকে আমরা "AI কে প্রশ্ন" মোডে পড়াশোনা করব। আমার যেকোনো প্রশ্ন বা ডাউট শুনুন এবং বাংলায় সহজ করে বুঝিয়ে উত্তর দিন।`
+          ? `[মোড পরিবর্তন: AI কে প্রশ্ন]: এখন থেকে আমরা "AI কে প্রশ্ন" মোডে পড়াশোনা করব। আপনি আমাকে কোনো প্রশ্ন বা "মন দিয়ে শুনছ তো?" জাতীয় কোনো মনোযোগ পরীক্ষা করবেন না; আমি যা প্রশ্ন করব শুধু তার উত্তর সহজ বাংলায় বুঝিয়ে দিয়ে চুপ থাকবেন।`
           : `[মোড পরিবর্তন: প্রশ্ন উত্তর]: এখন থেকে আমরা "প্রশ্ন উত্তর" মোডে পড়াশোনা করব। আপনি আমাকে ${cls ? `${cls} ` : ''}${subjectName}-এর উপর একটি একটি করে প্রশ্ন/MCQ জিজ্ঞাসা করুন এবং আমি উত্তর দেব।`;
       }
 

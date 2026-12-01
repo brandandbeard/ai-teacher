@@ -767,3 +767,26 @@ test('Scenario AL: Dialogue history persistence in durable context instruction',
   assert.match(durable, /Student: "দর্পণে প্রতিবিম্ব কীভাবে তৈরি হয়\?"/);
   assert.match(durable, /Teacher: "নিয়মিত প্রতিফলনের ফলে গোলীয় বা সমতল দর্পণে প্রতিবিম্ব গঠিত হয়/);
 });
+
+test('Scenario AM: AI কে প্রশ্ন (doubts) mode forbids pop-quizzes/counter-questions and keeps lecture mode intact', () => {
+  const sm = new ConversationStateMachine();
+  sm.updatePersona(WBBSE_SCIENCE_PROMPT);
+  sm.setTeachingMode('doubts', 'Class 10', 'বিজ্ঞান');
+  sm.setTopic('গ্যাসের আচরণ');
+
+  const doubtsDirective = sm.getTeachingModeDirective();
+  assert.ok(doubtsDirective.includes('STRICT ANSWER & SILENT WAIT'));
+  assert.ok(doubtsDirective.includes('কখনোই কোনো প্রশ্ন, পাল্টা প্রশ্ন'));
+
+  const durable = sm.generateDurableContextInstruction();
+  assert.ok(durable.includes('MANDATORY DOUBTS-ONLY OVERRIDE'));
+  assert.ok(durable.includes('NEVER ask the student any question, pop-quiz, or follow-up check'));
+
+  const reconnDoubts = sm.generateReconnectionPrompt();
+  assert.ok(reconnDoubts.includes('কোনো প্রশ্ন বা মনোযোগ পরীক্ষা না করে চুপ করে শুনুন'));
+
+  // Verify NON_STOP_TEACHING_SYSTEM_RULE restricts pop-quiz solely to আলোচনা mode
+  assert.ok(NON_STOP_TEACHING_SYSTEM_RULE.includes('শুধুমাত্র "আলোচনা" মোডের জন্য'));
+  assert.ok(NON_STOP_TEACHING_SYSTEM_RULE.includes('ছাত্র যখন "AI কে প্রশ্ন"'));
+});
+
