@@ -7,6 +7,7 @@ import {
   SHREYA_MAAM_PROMPT,
   NON_STOP_TEACHING_SYSTEM_RULE,
   GOOGLE_NOTEBOOKLM_PROMPT,
+  CURRENT_AFFAIRS_PROMPT,
 } from '../src/data/teacherPersonas.ts';
 import { COMPETITIVE_TOPICS } from '../src/data/randomTopics.ts';
 
@@ -790,3 +791,44 @@ test('Scenario AM: AI কে প্রশ্ন (doubts) mode forbids pop-quizze
   assert.ok(NON_STOP_TEACHING_SYSTEM_RULE.includes('ছাত্র যখন "AI কে প্রশ্ন"'));
 });
 
+test('Scenario AN: Current Affairs competitive class registration, Master Topic Bank, and reconnection isolation', () => {
+  const sm = new ConversationStateMachine();
+  sm.updatePersona(CURRENT_AFFAIRS_PROMPT);
+
+  const ctx = sm.getContext();
+  assert.equal(ctx.personaId, 'current-affairs-sir');
+  assert.equal(ctx.subject, 'Current Affairs');
+  assert.equal(ctx.classGrade, undefined);
+
+  // Verify Master Topic Bank contains all required sections
+  const caTopics = COMPETITIVE_TOPICS['Current Affairs'] || [];
+  assert.ok(caTopics.length >= 25);
+  const joined = caTopics.join('\n');
+  assert.ok(joined.includes('National Affairs'));
+  assert.ok(joined.includes('International Affairs'));
+  assert.ok(joined.includes('Economy, Banking & Insurance'));
+  assert.ok(joined.includes('New Appointments to Important Posts'));
+  assert.ok(joined.includes('Newly Elected PMs or Presidents of Any Country'));
+  assert.ok(joined.includes('Recently in News Lesser-Known Countries'));
+  assert.ok(joined.includes('Persons or Places Recently in News'));
+  assert.ok(joined.includes('West Bengal State & District Affairs'));
+  assert.ok(joined.includes('Exam-Weightage Matrix'));
+  assert.ok(joined.includes('Static-Current Linkages Master Guide'));
+  assert.ok(joined.includes('Exam-Specific Exclusions & Nuances'));
+
+  // Verify pickRandomTopic resolves directly from Current Affairs pool
+  const picked = sm.pickRandomTopic('Current Affairs');
+  assert.ok(caTopics.includes(picked));
+
+  // Verify reconnection preserves Competitive Exam context with no school class tag
+  sm.setTeachingMode('lecture', undefined, 'Current Affairs');
+  sm.setTopic(picked);
+  const reconn = sm.generateReconnectionPrompt();
+  assert.ok(reconn.includes('কম্পিটিটিভ পরীক্ষা পাঠদান অব্যাহত রাখুন'));
+  assert.ok(reconn.includes('Current Affairs'));
+  assert.doesNotMatch(reconn, /Class 10|Class 6/);
+
+  // Verify doubts vs lecture restriction in prompt
+  assert.ok(CURRENT_AFFAIRS_PROMPT.includes('শুধুমাত্র "আলোচনা" মোডের জন্য'));
+  assert.ok(CURRENT_AFFAIRS_PROMPT.includes("ছাত্র যখন 'AI কে প্রশ্ন' (Doubts) মোডে থাকবে"));
+});

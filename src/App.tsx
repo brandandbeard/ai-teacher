@@ -44,6 +44,7 @@ import {
   SUDARSHAN_GURJAR_SIR_PROMPT,
   DR_SENGUPTA_PROMPT,
   ADHIKARI_SIR_PROMPT,
+  CURRENT_AFFAIRS_PROMPT,
   WBBSE_HISTORY_PROMPT,
   WBBSE_SCIENCE_PROMPT,
   WBBSE_GEOGRAPHY_PROMPT,
@@ -974,6 +975,7 @@ export default function App() {
     { id: 'geography-astronomy', title: 'Geography & Astronomy', prompt: SUDARSHAN_GURJAR_SIR_PROMPT, voice: 'Fenrir', icon: '🌍' },
     { id: 'science-tech', title: 'Science & Technology', prompt: DR_SENGUPTA_PROMPT, voice: 'Fenrir', icon: '🔬' },
     { id: 'static-gk', title: 'Static GK', prompt: ADHIKARI_SIR_PROMPT, voice: 'Charon', icon: '🏛️' },
+    { id: 'current-affairs', title: 'Current Affairs', prompt: CURRENT_AFFAIRS_PROMPT, voice: 'Charon', icon: '📰' },
   ];
 
   // NotebookLM Source Handlers

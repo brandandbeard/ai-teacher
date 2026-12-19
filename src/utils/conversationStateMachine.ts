@@ -292,6 +292,8 @@ export class ConversationStateMachine {
   public updatePersona(prompt: string) {
     if (prompt.includes('Google NotebookLM') || prompt.includes('গুগল নোটবুক') || prompt.includes('Dedicated Study Knowledge Base')) {
       this.switchPersona('google-notebook', 'Google NotebookLM স্টাডি মেন্টর', 'Google NotebookLM');
+    } else if (prompt.includes('Current Affairs Master Mentor') || prompt.includes('Ray Sir') || prompt.includes('রায় স্যার')) {
+      this.switchPersona('current-affairs-sir', 'Current Affairs', 'Current Affairs');
     } else if (prompt.includes('অনিমা ম্যাডাম') || prompt.includes('বিজ্ঞান শিক্ষিকা') || prompt.includes('ভৌত+জীবন')) {
       this.switchPersona('wbbse-science', 'বিজ্ঞান (ভৌত+জীবন · Class V - X)', 'WBBSE Science');
     } else if (prompt.includes('ইতিহাস') || prompt.includes('WBBSE History')) {
@@ -424,6 +426,8 @@ export class ConversationStateMachine {
       'geography-astronomy',
       'science-tech',
       'static-gk',
+      'current-affairs',
+      'current-affairs-sir',
       'history-sir',
       'polity-sir',
       'economy-sir'
@@ -434,7 +438,8 @@ export class ConversationStateMachine {
       'Indian Economy',
       'Geography & Astronomy',
       'Science & Technology',
-      'Static GK'
+      'Static GK',
+      'Current Affairs'
     ].includes(this.context.subject || '');
     const isNotebook = this.context.personaId === 'google-notebook' || this.context.subject === 'Google NotebookLM';
 
@@ -1103,6 +1108,8 @@ export class ConversationStateMachine {
       'geography-astronomy',
       'science-tech',
       'static-gk',
+      'current-affairs',
+      'current-affairs-sir',
       'history-sir',
       'polity-sir',
       'economy-sir'
@@ -1113,7 +1120,8 @@ export class ConversationStateMachine {
       'Indian Economy',
       'Geography & Astronomy',
       'Science & Technology',
-      'Static GK'
+      'Static GK',
+      'Current Affairs'
     ].includes(ctx.subject || '');
 
     const asked = this.getAskedQuestions();
