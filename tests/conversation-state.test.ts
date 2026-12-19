@@ -831,4 +831,15 @@ test('Scenario AN: Current Affairs competitive class registration, Master Topic 
   // Verify doubts vs lecture restriction in prompt
   assert.ok(CURRENT_AFFAIRS_PROMPT.includes('শুধুমাত্র "আলোচনা" মোডের জন্য'));
   assert.ok(CURRENT_AFFAIRS_PROMPT.includes("ছাত্র যখন 'AI কে প্রশ্ন' (Doubts) মোডে থাকবে"));
+
+  // Verify teaching mode directive has zero WBBSE school bleed and locks strictly to Current Affairs
+  const lectureDirective = sm.getTeachingModeDirective();
+  assert.ok(lectureDirective.includes('Current Affairs'));
+  assert.ok(lectureDirective.includes('Static GK, Polity বা WBBSE স্কুল ক্লাস নয়'));
+  assert.doesNotMatch(lectureDirective, /শ্রেণি: WBBSE|পাঠ্যবই অনুসারে/);
+
+  sm.setTeachingMode('quiz', undefined, 'Current Affairs');
+  const quizDirective = sm.getTeachingModeDirective();
+  assert.ok(quizDirective.includes('ক্লাস: Current Affairs'));
+  assert.doesNotMatch(quizDirective, /শ্রেণি: WBBSE|মধ্যশিক্ষা পর্ষদের পাঠ্যবই/);
 });

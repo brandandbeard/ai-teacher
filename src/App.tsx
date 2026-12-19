@@ -349,6 +349,7 @@ export default function App() {
         setActiveContext({ ...conversationStateMachine.getContext() });
       } else if (customTopicTrimmed) {
         // User typed a specific custom topic or chapter!
+        conversationStateMachine.updatePersona(targetPrompt);
         const cls = targetSection === 'wbbse' ? (selectedClass || 'Class 10') : undefined;
         const subj = targetSection === 'wbbse'
           ? (selectedWbbseSubject === 'science' ? 'বিজ্ঞান' : selectedWbbseSubject === 'history' ? 'ইতিহাস' : 'ভূগোল')
@@ -364,6 +365,7 @@ export default function App() {
         setActiveContext({ ...conversationStateMachine.getContext() });
       } else {
         // Random chapter selection on every fresh live call connect (default behavior)
+        conversationStateMachine.updatePersona(targetPrompt);
         if (targetSection === 'wbbse') {
           const cls = selectedClass || 'Class 10';
           const subj = selectedWbbseSubject === 'science' ? 'বিজ্ঞান' : selectedWbbseSubject === 'history' ? 'ইতিহাস' : 'ভূগোল';
@@ -549,11 +551,18 @@ export default function App() {
                       ? `[START CLASS]: Let's start our Spoken English Q&A (Doubts) session on "${topicToTeach}". Briefly invite my questions without asking me any pop-quiz or counter-questions, and wait quietly.`
                       : `[START CLASS]: Let's begin our Spoken English practice on "${topicToTeach}". Start speaking and explaining in natural English right away.`;
                   } else {
+                    const isCurrentAffairs = currentCtx.personaId === 'current-affairs-sir' || currentCtx.personaId === 'current-affairs' || currentCtx.subject === 'Current Affairs';
+                    const classPrefix = isCurrentAffairs
+                      ? 'Current Affairs (সাম্প্রতিক ঘটনাবলি)'
+                      : (currentCtx.classGrade ? `${currentCtx.classGrade} ${currentCtx.subject || ''}`.trim() : (currentCtx.subject || ''));
+                    const classLock = isCurrentAffairs
+                      ? ' এটি সম্পূর্ণ Current Affairs ক্লাস — Static GK, Polity বা অন্য কোনো বিষয়ের ক্লাস নয়। প্রথমেই সাম্প্রতিক ঘটনাবলি ও কারেন্ট অ্যাফেয়ার্সের দৃষ্টিভঙ্গি দিয়ে শুরু করুন।'
+                      : '';
                     kickoffText = targetMode === 'quiz'
-                      ? `[ক্লাস শুরু]: আমরা "${topicToTeach}" বিষয়ের ওপর পড়াশোনা শুরু করব। এই বিষয়ের প্রথম গুরুত্বপূর্ণ প্রশ্নটি করুন।`
+                      ? `[ক্লাস শুরু — ${classPrefix}]: আমরা ${classPrefix} ক্লাসে "${topicToTeach}" বিষয়ের ওপর পড়াশোনা শুরু করব।${classLock} এই বিষয়ের প্রথম গুরুত্বপূর্ণ প্রশ্নটি করুন।`
                       : targetMode === 'doubts'
-                      ? `[ক্লাস শুরু — AI কে প্রশ্ন মোড]: আমরা "${topicToTeach}" বিষয়ের ওপর ডাউট সলভ শুরু করব। আপনি আমাকে কোনো প্রশ্ন বা "মন দিয়ে শুনছ তো?" জাতীয় মনোযোগ পরীক্ষা করবেন না; আমি প্রশ্ন করলে শুধু তার উত্তর দিয়ে চুপ থাকবেন। সংক্ষেপে বলুন আমি কী জানতে চাই, তারপর নীরবে অপেক্ষা করুন।`
-                      : `[ক্লাস শুরু]: আমরা "${topicToTeach}" বিষয়ের ওপর পড়াশোনা শুরু করব। এই বিষয়ের মূল ধারণা দিয়ে বিস্তারিত বাংলায় আলোচনা শুরু করুন।`;
+                      ? `[ক্লাস শুরু — ${classPrefix} — AI কে প্রশ্ন মোড]: আমরা ${classPrefix} ক্লাসে "${topicToTeach}" বিষয়ের ওপর ডাউট সলভ শুরু করব। আপনি আমাকে কোনো প্রশ্ন বা "মন দিয়ে শুনছ তো?" জাতীয় মনোযোগ পরীক্ষা করবেন না; আমি প্রশ্ন করলে শুধু তার উত্তর দিয়ে চুপ থাকবেন। সংক্ষেপে বলুন আমি কী জানতে চাই, তারপর নীরবে অপেক্ষা করুন।`
+                      : `[ক্লাস শুরু — ${classPrefix}]: আমরা ${classPrefix} ক্লাসে "${topicToTeach}" বিষয়ের ওপর পড়াশোনা শুরু করব।${classLock} এই বিষয়ের মূল ধারণা দিয়ে বিস্তারিত বাংলায় আলোচনা শুরু করুন।`;
                   }
                   
                   wsRef.current.send(JSON.stringify({ type: 'text', text: kickoffText }));
@@ -1234,6 +1243,7 @@ export default function App() {
       const cls = selectedClass || 'Class 10';
       const subj = selectedWbbseSubject === 'science' ? 'বিজ্ঞান' : selectedWbbseSubject === 'history' ? 'ইতিহাস' : 'ভূগোল';
       nextTopic = conversationStateMachine.pickRandomTopic(subj, cls);
+      conversationStateMachine.setTeachingMode(teachingMode, cls, subj);
       conversationStateMachine.setTopic(nextTopic);
       setActiveContext(conversationStateMachine.getContext());
       sendQuickActionMessage(`[পরের অধ্যায়]: এবার আমরা নতুন অধ্যায় "${nextTopic}" শুরু করব। এই অধ্যায়ের মূল বিষয়বস্তু আলোচনা করো।`);
@@ -1249,25 +1259,73 @@ export default function App() {
       } else {
         nextTopic = 'গুগল নোটবুক সোর্সেস';
       }
+      conversationStateMachine.setTeachingMode(teachingMode, undefined, 'Google NotebookLM');
       conversationStateMachine.setTopic(nextTopic);
       setActiveContext(conversationStateMachine.getContext());
       sendQuickActionMessage(`[পরের সোর্স]: এবার আমরা পরবর্তী নোটবুক সোর্স "${nextTopic}" নিয়ে আলোচনা করব। এই সোর্সের মূল তথ্য বিশদে আলোচনা করো।`);
     } else {
       nextTopic = conversationStateMachine.pickRandomTopic(selectedCompetitiveSubject);
+      conversationStateMachine.setTeachingMode(teachingMode, undefined, selectedCompetitiveSubject);
       conversationStateMachine.setTopic(nextTopic);
       setActiveContext(conversationStateMachine.getContext());
-      sendQuickActionMessage(`[পরের টপিক]: এবার আমরা নতুন বিষয় "${nextTopic}" শুরু করব। এই বিষয়ে বিস্তারিত আলোচনা করো।`);
+      sendQuickActionMessage(`[পরের টপিক — ${selectedCompetitiveSubject}]: এবার আমরা ${selectedCompetitiveSubject} ক্লাসের নতুন বিষয় "${nextTopic}" শুরু করব। এই বিষয়ে বিস্তারিত আলোচনা করো।`);
+    }
+  };
+
+  const handleVoiceSelectorInstructionChange = (instruction: string) => {
+    setSystemInstruction(instruction);
+    const compMatch = COMPETITIVE_SUBJECTS.find((s) => instruction.includes(s.prompt.slice(0, 50)));
+    if (compMatch) {
+      setActiveSection('competitive');
+      setSelectedCompetitiveSubject(compMatch.title);
+      conversationStateMachine.updatePersona(compMatch.prompt);
+      conversationStateMachine.setTeachingMode(teachingMode, undefined, compMatch.title);
+      setActiveContext(conversationStateMachine.getContext());
+      return;
+    }
+    if (instruction.includes(WBBSE_SCIENCE_PROMPT.slice(0, 50))) {
+      setActiveSection('wbbse');
+      setSelectedWbbseSubject('science');
+      conversationStateMachine.updatePersona(WBBSE_SCIENCE_PROMPT);
+      conversationStateMachine.setTeachingMode(teachingMode, selectedClass || 'Class 10', 'বিজ্ঞান');
+      setActiveContext(conversationStateMachine.getContext());
+    } else if (instruction.includes(WBBSE_HISTORY_PROMPT.slice(0, 50))) {
+      setActiveSection('wbbse');
+      setSelectedWbbseSubject('history');
+      conversationStateMachine.updatePersona(WBBSE_HISTORY_PROMPT);
+      conversationStateMachine.setTeachingMode(teachingMode, selectedClass || 'Class 10', 'ইতিহাস');
+      setActiveContext(conversationStateMachine.getContext());
+    } else if (instruction.includes(WBBSE_GEOGRAPHY_PROMPT.slice(0, 50))) {
+      setActiveSection('wbbse');
+      setSelectedWbbseSubject('geography');
+      conversationStateMachine.updatePersona(WBBSE_GEOGRAPHY_PROMPT);
+      conversationStateMachine.setTeachingMode(teachingMode, selectedClass || 'Class 10', 'ভূগোল');
+      setActiveContext(conversationStateMachine.getContext());
+    } else if (instruction.includes(GOOGLE_NOTEBOOKLM_PROMPT.slice(0, 50))) {
+      setActiveSection('notebook');
+      conversationStateMachine.updatePersona(GOOGLE_NOTEBOOKLM_PROMPT);
+      conversationStateMachine.setTeachingMode(teachingMode, undefined, 'Google NotebookLM');
+      setActiveContext(conversationStateMachine.getContext());
     }
   };
 
   const handleSelectPersona = (prompt: string, defaultVoice: string) => {
     setVoice(defaultVoice);
-    setSystemInstruction(prompt);
-    conversationStateMachine.updatePersona(prompt);
+    handleVoiceSelectorInstructionChange(prompt);
     startCall();
   };
 
   const selectedVoiceMeta = VOICES.find((v) => v.id === voice) || VOICES[0];
+
+  const liveClassLabel = activeSection === 'wbbse'
+    ? `${activeContext.classGrade || selectedClass} ${
+        activeContext.subject
+          ? activeContext.subject.replace(/\s*\(.*?\)/g, '')
+          : (selectedWbbseSubject === 'science' ? 'বিজ্ঞান' : selectedWbbseSubject === 'history' ? 'ইতিহাস' : 'ভূগোল')
+      }`.trim()
+    : activeSection === 'notebook'
+    ? 'Google NotebookLM'
+    : (activeContext.subject || selectedCompetitiveSubject);
 
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col bg-slate-950 text-slate-100 font-sans">
@@ -1285,13 +1343,19 @@ export default function App() {
                 Mega Quiz Voice AI
               </h1>
               <span className="text-[10px] sm:text-xs text-slate-500 hidden sm:inline">-By Arif Hussain</span>
-              {/* Prominent Active Topic in Top Heading */}
-              {activeContext.currentTopic && (
-                <div className="flex items-center gap-1 shrink-0">
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[11px] font-bold truncate max-w-[120px] sm:max-w-[240px] shadow-sm animate-in fade-in">
-                    <span className="text-emerald-400">📖 টপিক:</span>
-                    <span className="truncate">{activeContext.currentTopic}</span>
+              {/* Live Class & Topic Indicator in Top Heading */}
+              {callStatus !== 'idle' && (
+                <div className="flex items-center gap-1 min-w-0 shrink-0">
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-950/90 border border-indigo-500/50 text-indigo-200 text-[10px] sm:text-[11px] font-bold truncate max-w-[115px] sm:max-w-[180px] shadow-sm">
+                    <span>{activeSection === 'wbbse' ? '🏫' : activeSection === 'notebook' ? '📚' : '🎓'}</span>
+                    <span className="truncate" title={liveClassLabel}>{liveClassLabel}</span>
                   </span>
+                  {activeContext.currentTopic && (
+                    <span className="hidden xs:flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[10px] sm:text-[11px] font-bold truncate max-w-[110px] sm:max-w-[230px] shadow-sm animate-in fade-in">
+                      <span className="text-emerald-400">📖</span>
+                      <span className="truncate" title={activeContext.currentTopic}>{activeContext.currentTopic}</span>
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={handleNextTopicClick}
@@ -1304,8 +1368,10 @@ export default function App() {
                 </div>
               )}
             </div>
-            <p className="text-[10px] sm:text-[11px] text-slate-400 truncate hidden xs:block">
-              {activeContext.currentTopic ? `চলমান পাঠ: ${activeContext.currentTopic}` : 'Real-time Conversational Voice & Vision'}
+            <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">
+              {callStatus !== 'idle'
+                ? `${liveClassLabel}${activeContext.currentTopic ? ` · ${activeContext.currentTopic}` : ''}`
+                : (activeContext.currentTopic ? `চলমান পাঠ: ${activeContext.currentTopic}` : 'Real-time Conversational Voice & Vision')}
             </p>
           </div>
         </div>
@@ -1425,15 +1491,21 @@ export default function App() {
                 <span>Voice:</span>
                 <strong className="text-white font-mono">{voice}</strong>
               </span>
-              {/* Active Topic Indicator - ONLY shown during active live call */}
-              {callStatus !== 'idle' && activeContext.currentTopic && (
-                <div className="flex items-center gap-1 max-w-[240px] sm:max-w-[380px]">
-                  <span className="flex items-center gap-1.5 bg-gradient-to-r from-emerald-950/90 to-slate-900/90 border border-emerald-500/50 text-emerald-200 px-2.5 py-1 rounded-md text-[11px] sm:text-xs shadow-sm truncate">
-                    <BookOpen className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                    <span className="font-bold truncate text-emerald-100" title={activeContext.currentTopic}>
-                      {activeContext.currentTopic}
-                    </span>
+              {/* Active Class & Topic Indicator - ONLY shown during active live call */}
+              {callStatus !== 'idle' && (
+                <div className="flex items-center gap-1 max-w-full sm:max-w-[520px] flex-wrap">
+                  <span className="flex items-center gap-1 bg-indigo-950/90 border border-indigo-500/50 text-indigo-200 px-2 py-1 rounded-md text-[11px] sm:text-xs font-bold shadow-sm shrink-0">
+                    <span>{activeSection === 'wbbse' ? '🏫' : activeSection === 'notebook' ? '📚' : '🎓'}</span>
+                    <span>{liveClassLabel}</span>
                   </span>
+                  {activeContext.currentTopic && (
+                    <span className="flex items-center gap-1.5 bg-gradient-to-r from-emerald-950/90 to-slate-900/90 border border-emerald-500/50 text-emerald-200 px-2.5 py-1 rounded-md text-[11px] sm:text-xs shadow-sm truncate max-w-[210px] sm:max-w-[340px]">
+                      <BookOpen className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                      <span className="font-bold truncate text-emerald-100" title={activeContext.currentTopic}>
+                        {activeContext.currentTopic}
+                      </span>
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={handleNextTopicClick}
@@ -2247,7 +2319,7 @@ export default function App() {
                 selectedVoice={voice}
                 onSelectVoice={setVoice}
                 systemInstruction={systemInstruction}
-                onChangeInstruction={setSystemInstruction}
+                onChangeInstruction={handleVoiceSelectorInstructionChange}
                 disabled={callStatus !== 'idle'}
               />
 

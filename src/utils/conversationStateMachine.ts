@@ -890,6 +890,30 @@ export class ConversationStateMachine {
     const subj = this.context.subject || 'বিজ্ঞান';
     const isSpoken = this.context.personaId === 'shreya-maam' || this.context.subject === 'Spoken English';
     const isNotebook = this.context.personaId === 'google-notebook' || this.context.subject === 'Google NotebookLM';
+    const isCurrentAffairs = this.context.personaId === 'current-affairs-sir' || this.context.personaId === 'current-affairs' || this.context.subject === 'Current Affairs';
+    const isCompetitive = [
+      'spoken-english',
+      'indian-history',
+      'polity-constitution',
+      'indian-economy',
+      'geography-astronomy',
+      'science-tech',
+      'static-gk',
+      'current-affairs',
+      'current-affairs-sir',
+      'history-sir',
+      'polity-sir',
+      'economy-sir'
+    ].includes(this.context.personaId) || [
+      'Spoken English',
+      'Indian History',
+      'Polity & Constitution',
+      'Indian Economy',
+      'Geography & Astronomy',
+      'Science & Technology',
+      'Static GK',
+      'Current Affairs'
+    ].includes(this.context.subject || '');
     const isTranslation = this.context.currentTopic?.toLowerCase().includes('translation') || this.context.teachingModeLabel === 'অনুবাদ অনুশীলন';
 
     if (isNotebook) {
@@ -955,6 +979,24 @@ export class ConversationStateMachine {
     }
 
     if (mode === 'lecture') {
+      if (isCurrentAffairs) {
+        return [
+          '【সক্রিয় মোড: Current Affairs আলোচনা (COMPETITIVE EXAM CURRENT AFFAIRS — NON-STOP LECTURE)】',
+          `ক্লাস: Current Affairs (সাম্প্রতিক ঘটনাবলি)`,
+          '- কঠোর নিয়ম: এটি সম্পূর্ণ Current Affairs ক্লাস — Static GK, Polity বা WBBSE স্কুল ক্লাস নয়! কোনো অবস্থাতেই Static GK বা Polity শিক্ষক হিসেবে কথা বলবে না।',
+          '- ছাত্র "আলোচনা" মোড বেছে নিয়েছে। সাম্প্রতিক ঘটনাবলি, সংশ্লিষ্ট মন্ত্রক/সংস্থা/তারিখ/মিশন/নীতি/সংশোধনী/সূচক ও পরীক্ষাভিত্তিক (WBPSC/WBCS, WBP/KP, SSC, RRB, UPSC, Banking, Teaching, ISRO/DRDO/BARC/GATE, WB Panchayat/HRB/Court/CSC) বিশ্লেষণ একটানা অনর্গল বাংলায় বুঝিয়ে যাবে।',
+          '- এক বা দুই লাইন বলে থেমে থাকা কঠোরভাবে নিষিদ্ধ। "আজ কোন ক্লাসের কোন বিষয় পড়বে" জাতীয় কোনো প্রাথমিক প্রশ্ন করবে না।',
+        ].join('\n');
+      }
+      if (isCompetitive) {
+        return [
+          '【সক্রিয় মোড: আলোচনা (COMPETITIVE EXAM NON-STOP CONTINUOUS LECTURE)】',
+          `ক্লাস: ${subj}`,
+          '- ছাত্র "আলোচনা" মোড বেছে নিয়েছে। শিক্ষক হিসেবে এই প্রতিযোগিতামূলক পরীক্ষার বিষয়ের প্রতিটি অংশ একটানা অনর্গল (Non-stop) বিস্তারিতভাবে বাংলায় বুঝিয়ে যাবে।',
+          '- কোনো স্কুল ক্লাস (WBBSE) ট্যাগ বা স্কুলের পাঠ্যবইয়ের প্রসঙ্গ আনবে না।',
+          '- এক বা দুই লাইন বলে থেমে থাকা কঠোরভাবে নিষিদ্ধ। "আজ কোন ক্লাসের কোন বিষয় পড়বে" জাতীয় কোনো প্রাথমিক প্রশ্ন করবে না।',
+        ].join('\n');
+      }
       return [
         '【সক্রিয় মোড: আলোচনা (NON-STOP CONTINUOUS TOPIC LECTURE)】',
         `শ্রেণি: ${cls}, বিষয়: ${subj}`,
@@ -967,7 +1009,7 @@ export class ConversationStateMachine {
     if (mode === 'doubts') {
       return [
         '【সক্রিয় মোড: AI কে প্রশ্ন (STUDENT ASKS QUESTIONS & DOUBT CLEARING — STRICT ANSWER & SILENT WAIT)】',
-        `শ্রেণি: ${cls}, বিষয়: ${subj}`,
+        isCompetitive ? `ক্লাস: ${subj}` : `শ্রেণি: ${cls}, বিষয়: ${subj}`,
         '- ছাত্র "AI কে প্রশ্ন" মোড বেছে নিয়েছে। ছাত্রের সব প্রশ্নের উত্তর তোমাকেই দিতে হবে। এখানে শুধুমাত্র ছাত্র তোমাকে প্রশ্ন করবে এবং তুমি তার প্রশ্নের উত্তর দেবে।',
         '- ছাত্র তোমাকে বিষয় বা অধ্যায় নিয়ে যা প্রশ্ন বা সংশয় জিজ্ঞেস করবে, তুমি শিক্ষক হিসেবে অত্যন্ত মনোযোগ ও স্নেহের সাথে সহজ বাংলায় প্রতিটি প্রশ্নের পুঙ্খানুপুঙ্খ সঠিক উত্তর বুঝিয়ে দেবে।',
         '- কঠোর নিষেধাজ্ঞা (MANDATORY): এই মোডে AI হিসেবে তুমি ছাত্রকে কখনোই কোনো প্রশ্ন, পাল্টা প্রশ্ন, বা "দাঁড়াও! মন দিয়ে শুনছ তো? ... চটপট উত্তর দাও তো দেখি" জাতীয় কোনো সারপ্রাইজ মনোযোগ পরীক্ষা করবে না! ওই নিয়ম শুধুমাত্র "আলোচনা" মোডের জন্য।',
@@ -978,9 +1020,11 @@ export class ConversationStateMachine {
     // mode === 'quiz'
     return [
       '【সক্রিয় মোড: প্রশ্ন উত্তর (ORAL QUIZ & INTERACTIVE TESTING)】',
-      `শ্রেণি: ${cls}, বিষয়: ${subj}`,
+      isCompetitive ? `ক্লাস: ${subj}` : `শ্রেণি: ${cls}, বিষয়: ${subj}`,
       '- ছাত্র "প্রশ্ন উত্তর" মোড বেছে নিয়েছে। এখানে AI ছাত্রকে প্রশ্ন করবে এবং ছাত্র উত্তর দেবে।',
-      '- শিক্ষক হিসেবে পশ্চিমবঙ্গ মধ্যশিক্ষা পর্ষদের পাঠ্যবই অনুযায়ী এই শ্রেণি ও বিষয়ের সিলেবাস থেকে শিক্ষার্থীকে একটি একটি করে গুরুত্বপূর্ণ মৌখিক প্রশ্ন করবে।',
+      isCompetitive
+        ? `- শিক্ষক হিসেবে ${subj} বিষয়ের প্রতিযোগিতামূলক পরীক্ষার সিলেবাস থেকে শিক্ষার্থীকে একটি একটি করে গুরুত্বপূর্ণ মৌখিক প্রশ্ন করবে।`
+        : '- শিক্ষক হিসেবে পশ্চিমবঙ্গ মধ্যশিক্ষা পর্ষদের পাঠ্যবই অনুযায়ী এই শ্রেণি ও বিষয়ের সিলেবাস থেকে শিক্ষার্থীকে একটি একটি করে গুরুত্বপূর্ণ মৌখিক প্রশ্ন করবে।',
       '- প্রশ্ন করার পর কথা থামাবে এবং ছাত্রের উত্তরের জন্য অপেক্ষা করবে।',
       '- ছাত্র উত্তর দিলে তা মূল্যায়ন করবে (সঠিক হলে প্রশংসা করবে, ভুল হলে ১-২ লাইনে সঠিক তথ্য বুঝিয়ে দেবে), এবং তারপর পরবর্তী প্রশ্নটি করবে।',
     ].join('\n');

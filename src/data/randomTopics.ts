@@ -1275,7 +1275,14 @@ export function getRandomTopic(subject: string, className?: string): string {
 
   if (normSubj.includes('current') || normSubj.includes('কারেন্ট') || normSubj.includes('সাম্প্রতিক')) {
     const list = COMPETITIVE_TOPICS['Current Affairs'];
-    return list[Math.floor(Math.random() * list.length)];
+    const playable = list.filter(
+      (t) =>
+        !t.startsWith('Exam-Weightage Matrix') &&
+        !t.startsWith('Static-Current Linkages Master Guide') &&
+        !t.startsWith('Exam-Specific Exclusions & Nuances')
+    );
+    const pool = playable.length > 0 ? playable : list;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   // WBBSE Science
